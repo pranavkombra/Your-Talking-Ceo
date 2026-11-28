@@ -1,109 +1,135 @@
-<<<<<<< HEAD
-# Maneuver Voice AI — Talk to Founder
+# 🎙️ Maneuver Voice AI — Talk to the Founder
 
-A full-stack voice AI application that lets prospects have a natural conversation with **Husain Topiwala**, founder of **Maneuver**. Husain runs discovery (who you are, your problem, timeline, budget) and answers questions about Maneuver — with visuals that appear in sync with the voice via LiveKit RPC.
+**Your Talking CEO** · by **Pranav K S**
 
-## Architecture
+A full-stack voice AI app that lets prospects have a natural conversation with an AI version of **Husain Topiwala**, founder of **Maneuver**. The agent, **Alex**, learns about the prospect and answers questions about Maneuver, while visuals appear in sync with the voice through LiveKit RPC.
 
+---
+
+## 📑 Table of Contents
+
+- [Features](#-features)
+- [Architecture](#️-architecture)
+- [Project Structure](#-project-structure)
+- [Getting Started](#️-getting-started)
+- [Model Choices](#-model-choices)
+- [Visual RPC Tools](#️-visual-rpc-tools)
+- [Lead Capture](#-lead-capture)
+- [Conversation Behavior](#-conversation-behavior)
+- [Roadmap](#️-roadmap)
+- [Troubleshooting](#-troubleshooting)
+
+---
+
+## ✨ Features
+
+| Feature | Description |
+|---|---|
+| 🗣️ **Natural voice conversation** | Real-time speech with interruption support |
+| 🔎 **Discovery mode** | Asks who you are, your problem, timeline and budget |
+| 💬 **Q&A mode** | Answers from the knowledge base in `agent/maneuver_kb.md` |
+| 🖼️ **Synchronized visuals** | Slides, cards and diagrams triggered by agent tool calls |
+| 📝 **Live lead capture** | Saves details to `leads.json` during the call |
+
+---
+
+## 🏗️ Architecture
+
+```mermaid
+flowchart LR
+    UI[React frontend<br/>Visual panel] <-->|WebRTC audio| Room[LiveKit room]
+    Room <--> Agent[Python agent: Alex]
+    Agent --> STT[Deepgram STT]
+    STT --> LLM[Groq LLM]
+    LLM --> TTS[Cartesia TTS]
+    Agent -->|LiveKit RPC| UI
+    Agent --> Leads[(leads.json)]
 ```
-┌─────────────────┐     WebRTC audio      ┌──────────────────────────────┐
-│  React frontend │ ◄──────────────────► │  LiveKit room                │
-│  (agent-starter)│     LiveKit RPC      │  + Python agent (Alex)       │
-│  Visual panel   │ ◄─────────────────── │  Deepgram → Groq → Cartesia  │
-└─────────────────┘                      └──────────────┬───────────────┘
-                                                        │
-                                                        ▼
-                                                 leads.json (live capture)
-```
 
-**Flow:** User speaks → Deepgram STT (nova-2) → Groq LLM (llama-3.3-70b) decides reply + tool calls → Cartesia TTS speaks → RPC updates React visual panel instantly.
+### Conversation flow
 
-**Two modes in one agent:**
-- **Discovery** — conversational lead capture, saved live to `leads.json`
-- **Q&A** — answers from `agent/maneuver_kb.md`, triggers slides/diagrams via tools
+1. The user speaks.
+2. **Deepgram** (`nova-2`) converts speech to text.
+3. **Groq** (`llama-3.3-70b-versatile`) decides on a reply and any tool calls.
+4. **Cartesia** (`sonic-3`) speaks the reply.
+5. RPC calls update the React visual panel.
 
-## Project structure
+---
 
-```
+## 📁 Project Structure
+
+```text
 maneuver-voice-ai/
-├── agent/           # Python LiveKit agent
-│   ├── main.py      # Entry point, voice pipeline, session setup
-│   ├── prompts.py   # Alex system instructions
-│   ├── tools.py     # RPC tools + lead storage
-│   └── maneuver_kb.md
-├── frontend/        # React app (agent-starter-react base)
-├── leads.json       # Captured leads (updated live during calls)
+├── agent/                  # Python LiveKit agent
+│   ├── main.py             # Entry point, voice pipeline, session setup
+│   ├── prompts.py          # Alex's system instructions
+│   ├── tools.py            # RPC tools and lead storage
+│   └── maneuver_kb.md      # Knowledge base for Q&A
+├── frontend/               # React app (based on agent-starter-react)
+├── leads.json              # Captured leads, updated during calls
 └── README.md
 ```
 
-## Prerequisites
+---
 
-- [LiveKit Cloud](https://cloud.livekit.io) project (or self-hosted LiveKit server)
-- API keys: **Deepgram**, **Groq**, **Cartesia**
-- Python 3.10+
-- Node.js 18+ and [pnpm](https://pnpm.io)
+## ⚙️ Getting Started
 
-## Setup
+### Prerequisites
 
-### 1. Clone and configure environment
+- A [LiveKit Cloud](https://cloud.livekit.io) project or a self-hosted LiveKit server
+- API keys for **Deepgram**, **Groq** and **Cartesia**
+- **Python** 3.10+
+- **Node.js** 18+ and [**pnpm**](https://pnpm.io)
+
+### 1. Configure the environment
+
+From the project folder:
 
 ```bash
 cd maneuver-voice-ai
-```
 
-Copy env files and fill in your keys:
-
-```bash
-# Agent
 cp agent/.env.example agent/.env.local
-
-# Frontend
 cp frontend/.env.local.example frontend/.env.local
 ```
 
-Use the **same** LiveKit URL, API key, and secret in both files.
+Fill in your keys. Use the **same LiveKit URL, API key and secret** in both files.
 
-**Agent** (`agent/.env.local`):
+| Variable | Description | `agent/.env.local` | `frontend/.env.local` |
+|---|---|:---:|:---:|
+| `LIVEKIT_URL` | LiveKit WebSocket URL | ✅ | ✅ |
+| `LIVEKIT_API_KEY` | LiveKit API key | ✅ | ✅ |
+| `LIVEKIT_API_SECRET` | LiveKit API secret | ✅ | ✅ |
+| `DEEPGRAM_API_KEY` | Deepgram API key | ✅ | — |
+| `GROQ_API_KEY` | Groq API key | ✅ | — |
+| `CARTESIA_API_KEY` | Cartesia API key | ✅ | — |
+| `AGENT_NAME` | `maneuver-alex` (must match `main.py`) | — | ✅ |
 
-| Variable | Description |
-|----------|-------------|
-| `LIVEKIT_URL` | WebSocket URL from LiveKit Cloud |
-| `LIVEKIT_API_KEY` | LiveKit API key |
-| `LIVEKIT_API_SECRET` | LiveKit API secret |
-| `DEEPGRAM_API_KEY` | Deepgram API key |
-| `GROQ_API_KEY` | Groq API key |
-| `CARTESIA_API_KEY` | Cartesia API key |
-
-**Frontend** (`frontend/.env.local`):
-
-| Variable | Description |
-|----------|-------------|
-| `LIVEKIT_URL` | Same as agent |
-| `LIVEKIT_API_KEY` | Same as agent |
-| `LIVEKIT_API_SECRET` | Same as agent |
-| `AGENT_NAME` | `maneuver-alex` (must match `main.py`) |
-
-### 2. Install and run the agent
+### 2. Run the agent
 
 ```bash
 cd agent
 python -m venv .venv
+```
 
-# Windows
-.venv\Scripts\activate
+Activate the virtual environment:
 
-# macOS/Linux
-source .venv/bin/activate
+```bash
+source .venv/bin/activate     # macOS / Linux
+.venv\Scripts\activate        # Windows
+```
 
+Install dependencies and start the agent:
+
+```bash
 pip install -r requirements.txt
 python main.py dev
 ```
 
 The agent registers as `maneuver-alex` and waits for room jobs from LiveKit.
 
-### 3. Install and run the frontend
+### 3. Run the frontend
 
-In a **second terminal**:
+In a **second terminal**, from the project folder:
 
 ```bash
 cd frontend
@@ -111,32 +137,38 @@ pnpm install
 pnpm dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000), click **Talk to Alex**, and allow microphone access.
+Open [http://localhost:3000](http://localhost:3000), click **Talk to Alex** and allow microphone access.
 
-## Model choices
+---
+
+## 🧠 Model Choices
 
 | Component | Choice | Why |
-|-----------|--------|-----|
-| **STT** | Deepgram nova-2 | Strong real-time accuracy and low latency for conversational English; handles natural pauses well. |
-| **LLM** | Groq llama-3.3-70b-versatile | Fast inference keeps voice turns snappy; 70B quality for natural founder-style dialogue and reliable tool calling. |
-| **TTS** | Cartesia sonic-3 | Natural, low-latency speech that fits a warm founder persona; streams well with LiveKit Agents. |
-| **Turn detection** | Silero VAD + LiveKit multilingual model | Reduces talking over the user; supports interruption and graceful endpointing. |
+|---|---|---|
+| **Speech-to-text** | Deepgram `nova-2` | Accurate, low-latency conversational English that handles natural pauses well |
+| **LLM** | Groq `llama-3.3-70b-versatile` | Fast replies, natural founder-style dialogue and reliable tool calling |
+| **Text-to-speech** | Cartesia `sonic-3` | Natural, low-latency, warm voice that streams well with LiveKit Agents |
+| **Turn detection** | Silero VAD + LiveKit multilingual model | Reduces talking over the user and supports graceful endpointing |
 
-## Visual RPC tools
+---
 
-Defined in `agent/tools.py`, handled in `frontend/hooks/useManeuverRpc.tsx`:
+## 🖼️ Visual RPC Tools
 
-| Tool | Frontend effect |
-|------|-----------------|
-| `show_services_slide()` | All service cards |
-| `show_service_detail(name)` | Zoom into one service |
-| `show_process_diagram()` | 5-step process |
-| `show_case_studies()` | Case study cards |
-| `update_lead_field(field, value)` | Live lead panel + `leads.json` |
+Defined in `agent/tools.py` and handled in `frontend/hooks/useManeuverRpc.tsx`.
 
-## Lead capture
+| Tool | Effect |
+|---|---|
+| `show_services_slide()` | Shows all service cards |
+| `show_service_detail(name)` | Zooms into one service |
+| `show_process_diagram()` | Shows the 5-step process |
+| `show_case_studies()` | Shows case study cards |
+| `update_lead_field(field, value)` | Updates the live lead panel and `leads.json` |
 
-Each call creates a new entry in `leads.json`:
+---
+
+## 📋 Lead Capture
+
+Each call creates a new entry in `leads.json`. Fields fill in as Alex learns them during discovery.
 
 ```json
 {
@@ -153,43 +185,41 @@ Each call creates a new entry in `leads.json`:
 }
 ```
 
-Fields update live as Alex learns them during discovery.
+---
 
-## Behavior notes
+## 🎧 Conversation Behavior
 
-- **Silence:** After ~10 seconds with no speech, Alex gently checks if you're still there (`user_away_timeout=10`).
-- **Interruption:** User can interrupt while Alex is speaking; the pipeline supports barge-in.
-- **Errors:** Frontend shows toast alerts on agent failure; RPC errors appear in the visual panel.
+- **Silence:** After about 10 seconds without speech, Alex checks whether you're still there (`user_away_timeout=10`).
+- **Interruption:** You can interrupt Alex while it's speaking (barge-in).
+- **Errors:** Agent failures show toast alerts, and RPC errors appear in the visual panel.
 
-## What we'd build next (one more week)
+---
 
-1. **CRM webhook** — push qualified leads to HubSpot/Notion when discovery is complete
-2. **Post-call email** — summary + next steps sent automatically
-3. **Analytics dashboard** — call duration, fields captured, Q&A topics
-4. **Multi-language** — extend STT/LLM for Hindi and other markets Maneuver serves
-5. **Production auth** — secure token endpoint and rate limiting before public launch
+## 🗺️ Roadmap
 
-## Troubleshooting
+Planned improvements, given one more week:
+
+### Smarter conversations
+- [ ] **Contextual service popups:** suggest relevant services mid-conversation without interrupting
+- [ ] **Custom voice and personality:** configure tone and industry jargon to match a business
+- [ ] **Configurable prompt engine:** define business rules and response guidelines per industry
+- [ ] **Multi-language support:** extend speech and language models to Hindi and other markets Maneuver serves
+
+### Business integrations
+- [ ] **CRM webhook:** push qualified leads to HubSpot or Notion after discovery
+- [ ] **Post-call email:** send a summary and next steps automatically
+- [ ] **Analytics dashboard:** track call duration, fields captured and Q&A topics
+
+### Launch readiness
+- [ ] **Production security:** secure the token endpoint and add rate limiting before public launch
+
+---
+
+## 🔧 Troubleshooting
 
 | Issue | Fix |
-|-------|-----|
-| Agent doesn't join | Ensure `python main.py dev` is running and `AGENT_NAME=maneuver-alex` matches |
-| No audio | Click "Start Audio" if browser blocks autoplay; check mic permissions |
-| RPC visuals missing | Confirm you're connected; check browser console for RPC registration |
+|---|---|
+| Agent doesn't join | Check that `python main.py dev` is running and `AGENT_NAME=maneuver-alex` matches |
+| No audio | Click **Start Audio** if the browser blocks autoplay, and check microphone permissions |
+| Visuals missing | Confirm you're connected and check the browser console for RPC registration |
 | API errors | Verify all API keys in `agent/.env.local` |
-
-IF I HAD 1 MORE WEEK, I WOULD DO THIS:
-1️⃣ INTELLIGENT SERVICE POPUPS
-While users are mid-conversation, the AI would intelligently trigger relevant service popups based on what they're saying — no interrupting, just smart contextual suggestions.
-
-2️⃣ BUSINESS-RELEVANT VOICE
-I would add deep configuration prompts to customize the voice tone, personality, and industry jargon so it sounds exactly like your business — whether luxury or tech.
-
-3️⃣ FULLY CONFIGURABLE PROMPT ENGINE
-The AI would learn your business rules and response guidelines, adapting to your specific industry needs through prompt injection.
-
-
-
-=======
-# Your-Talking-Ceo (PRANAV K S)
->>>>>>> ed5c31bcb171615e717a47f032e98e89d35448b1
