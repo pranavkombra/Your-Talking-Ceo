@@ -97,12 +97,11 @@ logger.info(f"🚀 Agent starting for room: {room_name}")
         "LIVEKIT_API_SECRET": bool(os.getenv("LIVEKIT_API_SECRET")),
     }
     logger.info(f"📋 API Keys Status: {api_keys_status}")
-    
+    critical_keys = ["DEEPGRAM_API_KEY", "GROQ_API_KEY",
+                 "LIVEKIT_URL", "LIVEKIT_API_KEY", "LIVEKIT_API_SECRET"]
+missing_critical = [key for key in critical_keys if not os.getenv(key)]
     # Check critical keys
-    critical_keys = ["DEEPGRAM_API_KEY", "GROQ_API_KEY", 
-                     "LIVEKIT_API_KEY", "LIVEKIT_API_SECRET"]
-    missing_critical = [key for key in critical_keys if not api_keys_status[key]]
-    
+   
     if missing_critical:
         error_msg = f"❌ Missing critical API keys: {', '.join(missing_critical)}"
         logger.error(error_msg)
