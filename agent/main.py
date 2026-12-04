@@ -173,7 +173,7 @@ missing_critical = [key for key in critical_keys if not os.getenv(key)]
         # Alex opens the call naturally — only after session is fully initialized
         logger.info("🗣️ Agent speaking opening line...")
         await session.say(
-            "Hey there! I'm Alex, founder of Maneuver. Really excited to chat with you. "
+            "Hey there! I'm Alex, Maneuver's AI assistant. Really excited to chat with you. "
             "Who am I speaking with? And what are you working on?"
         )
         logger.info("✅ Opening line delivered")
