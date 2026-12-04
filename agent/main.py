@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-import asyncio
+
 import logging
 import os
 from pathlib import Path
@@ -166,8 +166,7 @@ missing_critical = [key for key in critical_keys if not os.getenv(key)]
         )
         logger.info("✅ session.start() completed successfully")
 
-        # Ensure the agent is fully connected before attempting to speak
-        await asyncio.sleep(0.5)  # Brief pause to ensure session is ready
+      
         
         logger.info(f"✅ Agent connected and waiting in room: {ctx.room.name}")
 
