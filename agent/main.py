@@ -84,13 +84,10 @@ server.setup_fnc = prewarm
 
 @server.rtc_session(agent_name="maneuver-alex")
 async def maneuver_agent(ctx: JobContext) -> None:
-    ctx.log_context_fields = {"room": ctx.room.name}
-    
-    # Set the room name if not already set
-    if not ctx.room.name:
-        ctx.room.name = ROOM_NAME
-    
-    logger.info(f"🚀 Agent starting for room: {ctx.room.name}")
+room_name = ctx.job.room.name
+ctx.log_context_fields = {"room": room_name}
+
+logger.info(f"🚀 Agent starting for room: {room_name}")   
     
     # Verify API keys are loaded
     api_keys_status = {
