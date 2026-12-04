@@ -130,13 +130,13 @@ missing_critical = [key for key in critical_keys if not os.getenv(key)]
                 smart_format=True,
                 punctuate=True,
             ),
-            llm=groq.LLM(
-                model="llama-3.1-8b-instant",
-                temperature=0.7,
+           llm=groq.LLM(
+            model=os.getenv("LLM_MODEL", "llama-3.1-8b-instant"),
+            temperature=0.7,
             ),
             tts=deepgram.TTS(
-                model="aura-asteria-en",
-            ),
+            model=os.getenv("TTS_MODEL", "aura-asteria-en"),
+             ),
             turn_detection=MultilingualModel(),
             vad=vad_model,
             preemptive_generation=True,
