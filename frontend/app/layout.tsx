@@ -12,12 +12,12 @@ const dmSans = DM_Sans({
   subsets: ['latin'],
   weight: ['400', '500', '700'],
 });
-
 const dmSerifDisplay = DM_Serif_Display({
   variable: '--font-dm-serif',
   subsets: ['latin'],
-  weight: ['400'],
+  weight: ['400', '700'], // "make the headings bolder"
 });
+
 
 const commitMono = localFont({
   display: 'swap',
