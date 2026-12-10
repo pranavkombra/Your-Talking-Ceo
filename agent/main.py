@@ -81,28 +81,14 @@ def prewarm(proc: JobProcess) -> None:
 
 server.setup_fnc = prewarm
 
+           llm=groq.LLM(
+            model=os.getenv("LLM_MODEL", "llama-3.1-8b-instant"),
+            temperature=0.7,
+            ),
+            tts=deepgram.TTS(
+            model=os.getenv("TTS_MODEL", "aura-asteria-en"),
+             ),
 
-@server.rtc_session(agent_name="maneuver-alex")
-async def maneuver_agent(ctx: JobContext) -> None:
-room_name = ctx.job.room.name
-ctx.log_context_fields = {"room": room_name}
-
-logger.info(f"🚀 Agent starting for room: {room_name}")   
-    
-    # Verify API keys are loaded
-    api_keys_status = {
-        "DEEPGRAM_API_KEY": bool(os.getenv("DEEPGRAM_API_KEY")),
-        "GROQ_API_KEY": bool(os.getenv("GROQ_API_KEY")),
-        "LIVEKIT_API_KEY": bool(os.getenv("LIVEKIT_API_KEY")),
-        "LIVEKIT_API_SECRET": bool(os.getenv("LIVEKIT_API_SECRET")),
-    }
-    logger.info(f"📋 API Keys Status: {api_keys_status}")
-    critical_keys = ["DEEPGRAM_API_KEY", "GROQ_API_KEY",
-                 "LIVEKIT_URL", "LIVEKIT_API_KEY", "LIVEKIT_API_SECRET"]
-missing_critical = [key for key in critical_keys if not os.getenv(key)]
-    # Check critical keys
-   
-    if missing_critical:
         error_msg = f"❌ Missing critical API keys: {', '.join(missing_critical)}"
         logger.error(error_msg)
         raise ValueError(error_msg)
