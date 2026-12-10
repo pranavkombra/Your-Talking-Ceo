@@ -36,9 +36,18 @@ load_dotenv(ROOT / ".env.local", override=True)
 LEADS_PATH = ROOT / "leads.json"
 
 # Room name from environment or default
-ROOM_NAME = os.getenv("LIVEKIT_ROOM", "maneuver-room")
+# (ROOM_NAME removed — room is provided by the dispatched job)
 
-
+CRITICAL_KEYS = (
+    "DEEPGRAM_API_KEY",
+    "GROQ_API_KEY",
+    "LIVEKIT_URL",
+    "LIVEKIT_API_KEY",
+    "LIVEKIT_API_SECRET",
+)
+AWAY_CHECK_IN = (
+    "Hey, you still there? No worries — just wanted to check in. Ready when you are!"
+)
 class AlexAgent(Agent):
     """Alex — Maneuver founder voice agent with discovery + Q&A modes."""
 
